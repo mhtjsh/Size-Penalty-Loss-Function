@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Size Penalty Loss — Interactive Research Visualizer</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']]
+    }
+  };
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  /* Academic / Distill.pub inspired typography and layout */
+  :root {
+    --text-main: #1a1a1a;
+    --text-muted: #555555;
+    --bg-main: #fcfcfc;
+    --bg-figure: #ffffff;
+    --border-color: #dddddd;
+    --color-gt: #2ca02c;     /* Green for Ground Truth */
+    --color-pred-a: #1f77b4; /* Blue for Dice */
+    --color-pred-b: #d62728; /* Red for SPL */
+    --font-serif: Palatino, "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "Computer Modern Typewriter", "Courier New", Courier, monospace;
+  }
+
+  body {
+    font-family: var(--font-serif);
+    color: var(--text-main);
+    background-color: var(--bg-main);
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .article {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 60px 20px;
+  }
+
+  h1 { font-size: 2.2rem; font-weight: normal; text-align: center; margin-bottom: 0.5rem; line-height: 1.2;}
+  h2 { font-size: 1.5rem; font-weight: bold; margin-top: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;}
+  h3 { font-size: 1.2rem; font-weight: bold; margin-top: 1.5rem; }
+  
+  .authors { text-align: center; font-size: 1.1rem; color: var(--text-muted); margin-bottom: 2rem; font-family: var(--font-sans); }
+  .affiliations { text-align: center; font-size: 0.9rem; color: var(--text-muted); margin-bottom: 3rem; font-family: var(--font-sans); }
+
+  .abstract {
+    background: #f4f4f4;
+    padding: 20px 30px;
+    border-left: 4px solid var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 3rem;
+  }
+  .abstract strong { font-family: var(--font-sans); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.05em;}
+
+  .math {
+    font-family: var(--font-mono);
+    background: #f9f9f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.95em;
+  }
+  
+  .equation-block {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background: var(--bg-figure);
+    border: 1px solid var(--border-color);
+  }
+
+  /* Figures */
+  .figure {
+    background: var(--bg-figure);
+    border: 1px solid var(--border-color);
+    margin: 2.5rem 0;
+    padding: 20px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+  }
+  .figure-caption {
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid var(--border-color);
+    line-height: 1.5;
+  }
+  .figure-caption strong { color: var(--text-main); }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    align-items: center;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+  }
+  .btn {
+    background: #fff;
+    border: 1px solid #ccc;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    transition: background 0.2s;
+  }
+  .btn:hover { background: #f0f0f0; }
+  .btn-primary { background: #000; color: #fff; border-color: #000; }
+  .btn-primary:hover { background: #333; }
+
+  /* Sliders */
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+  }
+  .slider-row input[type=range] { flex: 1; }
+  .slider-val { width: 60px; font-family: var(--font-mono); text-align: right; }
+
+  /* Canvas Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+  .canvas-container {
+    position: relative;
+    width: 100%;
+    background: #fafafa;
+    border: 1px solid #eee;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+
+  /* Info Panel Overlay */
+  .info-panel {
+    position: absolute;
+    top: 10px; left: 10px;
+    background: rgba(255,255,255,0.9);
+    border: 1px solid #ddd;
+    padding: 8px 12px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    pointer-events: none;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+  }
+  th, td {
+    padding: 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-color);
+  }
+  th { font-weight: bold; border-bottom: 2px solid var(--text-main); }
+</style>
+</head>
+<body>
+
+<div class="article">
+  <header>
+    <h1>"What Dice Misses": Size-Stratified Volume Regularization for Ischemic Stroke Lesion Segmentation</h1>
+    <div class="authors">Mohit Piyushkumar Joshi</div>
+    <div class="affiliations">Koita Centre for Digital Health, Indian Institute of Technology Bombay</div>
+  </header>
+
+  <div class="abstract">
+    <strong>Abstract</strong><br>
+    Traditional overlap metrics like the Dice Similarity Coefficient intrinsically bias optimization toward large lesion volumes, systematically neglecting micro-embolic lesions ($< 5 \text{ mL}$). We introduce the <b>Size Penalty Loss (SPL)</b>, an auxiliary loss function that explicitly conditions volume regularization on ground-truth lesion size. By employing a continuous exponential size-decay function, SPL applies a massive corrective gradient specifically to missed small lesions while leaving large, well-segmented lesions unaffected.
+  </div>
+
+  <p>
+    The objective of this interactive document is to mathematically dissect and visually demonstrate the behaviour of the Size Penalty Loss function. The core premise is that relative volume errors (e.g., a $10\times$ over-prediction) should not be penalized equally across all scales. A $10\times$ over-prediction on a 50-voxel lesion is clinically critical, whereas a slight boundary error on a 2000-voxel lesion might yield the same relative mismatch but is clinically benign.
+  </p>
+
+  <div class="equation-block" style="border: none; background: transparent;">
+    $$ \mathcal{L}_{\text{size}}(V_p, V_g) = \min\left(c, \exp\left(-\frac{V_g}{\tau_s}\right) \cdot \frac{|V_p - V_g|}{V_g + \varepsilon} \right) $$
+  </div>
+
+  <h2>1. The Dice Blindspot: A Synchronized Simulation</h2>
+  <p>
+    The visualization below (Figure 1) compares the training dynamics of two identical networks over 150 epochs. <b>Network A</b> is trained exclusively with the Dice Loss. <b>Network B</b> is trained with Dice + SPL. 
+  </p>
+  <p>
+    Observe how the predicted volume boundaries (filled shapes) actively grow toward the ground-truth boundaries (green outlines). The numbers attached to the boundaries dynamically track the predicted voxel counts $V_p$. Dice successfully captures the large lesion (800 voxels) in both networks. However, because the small lesion (50 voxels) contributes negligibly to the aggregate Dice score, Network A's gradient for it collapses, leaving it missed. Network B, guided by SPL, successfully forces the predicted boundary of the small lesion to converge.
+  </p>
+
+  <!-- FIGURE 1: BRAIN SIMULATION -->
+  <div class="figure" id="fig1">
+    <div class="controls">
+      <button class="btn btn-primary" id="btn-sim-play" onclick="toggleSim()">▶ Play Simulation</button>
+      <button class="btn" onclick="resetSim()">↺ Reset</button>
+      <div style="margin-left: 20px; font-family: var(--font-mono);">
+        Epoch: <span id="sim-epoch-val">0</span> / 150
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="canvas-container">
+        <canvas id="cvs-model-a" width="400" height="350"></canvas>
+        <div class="info-panel">
+          <b>Model A (Dice Only)</b><br>
+          Dice: <span id="dice-a-val">0.000</span>
+        </div>
+      </div>
+      <div class="canvas-container">
+        <canvas id="cvs-model-b" width="400" height="350"></canvas>
+        <div class="info-panel">
+          <b>Model B (Dice + SPL)</b><br>
+          Dice: <span id="dice-b-val">0.000</span><br>
+          <span style="color:var(--color-pred-b)">SPL ∇: Active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Line Chart for Small Lesion Volume -->
+    <div style="margin-top: 20px; height: 180px; width: 100%;">
+      <canvas id="sim-chart"></canvas>
+    </div>
+
+    <div class="figure-caption">
+      <strong>Figure 1: Synchronized training simulation.</strong> The green static outlines represent the ground truth volumes ($V_g$). The filled areas and accompanying floating text represent the model's current predicted volumes ($V_p$) at the given epoch. Notice how the predicted boundary for the small lesion in Model A stagnates, while Model B's SPL gradient actively expands the boundary to match the ground truth.
+    </div>
+  </div>
+
+
+  <h2>2. Interactive Parameter Space Analysis</h2>
+  <p>
+    To understand why SPL successfully corrects the small lesion, we must examine its formulation. The loss is composed of a continuous size weight $W(V_g) = \exp\left(-\frac{V_g}{\tau_s}\right)$ and a relative volume error $E_{rel} = \frac{|V_p - V_g|}{V_g + \varepsilon}$. Use the sliders below to observe how the gradient magnitude scales dramatically for small lesions compared to large lesions, even when the relative error ratio is identical.
+  </p>
+
+  <!-- FIGURE 2: PARAMETER EXPLORER -->
+  <div class="figure" id="fig2">
+    <div class="grid-2" style="align-items: start;">
+      <div>
+        <div class="slider-row">
+          <label style="width: 140px;">G.T. Volume ($V_g$)</label>
+          <input type="range" id="param-vg" min="10" max="3000" step="10" value="50" oninput="updateParams()">
+          <span class="slider-val" id="val-vg">50</span>
+        </div>
+        <div class="slider-row">
+          <label style="width: 140px;">Pred Volume ($V_p$)</label>
+          <input type="range" id="param-vp" min="0" max="6000" step="10" value="500" oninput="updateParams()">
+          <span class="slider-val" id="val-vp">500</span>
+        </div>
+        <div class="slider-row">
+          <label style="width: 140px;">Tau ($\tau_s$)</label>
+          <input type="range" id="param-tau" min="100" max="2000" step="50" value="600" oninput="updateParams()">
+          <span class="slider-val" id="val-tau">600</span>
+        </div>
+
+        <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border: 1px solid var(--border-color); font-family: var(--font-mono); font-size: 0.9rem;">
+          <div>Ratio ($V_p/V_g$): <span id="out-ratio" style="float:right; font-weight:bold;">10.00</span></div>
+          <div style="margin-top: 8px;">Weight $W(V_g)$: <span id="out-w" style="float:right;">0.9200</span></div>
+          <div style="margin-top: 8px;">Error $E_{rel}$: <span id="out-e" style="float:right;">9.0000</span></div>
+          <hr style="border:none; border-top: 1px solid #ddd; margin: 10px 0;">
+          <div>Loss $\mathcal{L}_{\text{size}}$: <span id="out-l" style="float:right; font-weight:bold; color: var(--color-pred-b);">8.2800</span></div>
+        </div>
+        <div id="clamp-warn" style="color: var(--color-pred-b); font-size: 0.8rem; font-family: var(--font-sans); margin-top: 10px; font-weight: bold; display:none;">
+          Gradient clamped to zero (c=10 bound hit)
+        </div>
+      </div>
+      
+      <div style="height: 250px;">
+        <canvas id="param-chart"></canvas>
+      </div>
+    </div>
+    
+    <div class="figure-caption">
+      <strong>Figure 2: Component decomposition.</strong> The chart visualizes the exponential weight $W(V_g)$ (blue line). The red dot indicates the current $V_g$ position. As $V_g$ increases towards the right, the penalty weight decays rapidly, completely separating the scale of optimization pressure applied to micro-lesions versus macro-lesions.
+    </div>
+  </div>
+
+
+  <h2>3. Optimization Surface and Convergence</h2>
+  <p>
+    We can visualize this size-conditioned optimization as gradient descent on a 2D loss landscape. The convergence speed is directly proportional to $W(V_g)$. <b>Click anywhere on the plot below</b> to spawn a new particle and observe its descent trajectory in real-time. Notice how particles dropped on the left ($V_g < 500$) plummet to the optimal manifold instantly, whereas particles on the right ($V_g > 2000$) experience severe gradient decay. The faint red curves represent the contour lines of the loss surface, visually demonstrating the steep "valley" for small lesions that widens into a flat plain for large lesions.
+  </p>
+
+  <!-- FIGURE 3: LOSS LANDSCAPE -->
+  <div class="figure" id="fig3">
+    <div class="controls">
+      <button class="btn btn-primary" id="btn-land-play" onclick="toggleLand()">⏸ Pause Descent</button>
+      <button class="btn" onclick="clearParticles()">🗑 Clear Particles</button>
+      <span style="font-family: var(--font-mono); font-size: 0.85rem; margin-left:15px; color: var(--text-muted);">
+        (Click canvas to spawn particles)
+      </span>
+    </div>
+    <div class="canvas-container" style="height: 350px; cursor: crosshair;">
+      <canvas id="cvs-landscape"></canvas>
+    </div>
+    <div class="figure-caption">
+      <strong>Figure 3: Interactive Loss Landscape $\mathcal{L}_{\text{size}}(V_g, V_p/V_g)$.</strong> Particles simulate gradient descent from mispredicted ratios toward the optimal manifold (Ratio = 1.0). The vertical position represents the error ratio, while the horizontal position represents ground-truth size. By clicking to spawn particles, you can empirically verify that the gradient magnitude (descent speed) is strictly governed by the exponential size weight $W(V_g)$.
+    </div>
+  </div>
+
+  <h2>4. The "Aha!" Moment: Complementary Optimization Spectra</h2>
+  <p>
+    The true elegance of SPL lies in its complementary relationship with traditional overlap metrics. If we compute the theoretical per-voxel gradient magnitude for a missed lesion, we observe a stark divergence. Dice gradients are intrinsically holistic—if a patient has one massive lesion ($V_{\text{bg}} = 2000$), the Dice gradient for a newly emerging micro-lesion is heavily suppressed by the global intersection sum. SPL, however, is isolated. It injects a massive, localized optimization pressure precisely where the Dice gradient collapses.
+  </p>
+
+  <!-- FIGURE 4: COMPLEMENTARITY CHART -->
+  <div class="figure" id="fig4">
+    <div style="height: 300px; width: 100%;">
+      <canvas id="grad-chart"></canvas>
+    </div>
+    <div class="figure-caption">
+      <strong>Figure 4: Gradient Magnitude Complementarity.</strong> The y-axis (log scale) shows the per-voxel gradient magnitude for a missed lesion of size $V_g$. The Dice gradient (blue) remains relatively flat and suppressed due to the presence of a 2000-voxel background lesion. The SPL gradient (red) acts as an explicit "micro-lesion amplifier," crossing over to dominate the optimization dynamics exactly in the $< 5 \text{ mL}$ regime.
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ==========================================
+// CORE MATH UTILITIES
+// ==========================================
+const EPS = 1e-5;
+const CAP = 10;
+function W(Vg, tau) { return Math.exp(-Vg / tau); }
+function Erel(Vp, Vg) { if(Vg<=0) return 0; return Math.abs(Vp - Vg) / (Vg + EPS); }
+function Lsize(Vp, Vg, tau) { if(Vg<=0) return 0; return Math.min(CAP, W(Vg, tau) * Erel(Vp, Vg)); }
+
+// ==========================================
+// FIGURE 1: SYNCHRONIZED SIMULATION
+// ==========================================
+const MAX_EPOCH = 150;
+let simEpoch = 0;
+let simPlaying = false;
+let simRaf;
+let lastSimT = 0;
+
+// Ground truth volumes
+const GT_LARGE = 800;
+const GT_SMALL = 50;
+
+// Model A (Dice) predictions
+let predA_L = 200;
+let predA_S = 10;
+
+// Model B (Dice + SPL) predictions
+let predB_L = 200;
+let predB_S = 10;
+
+// Historical data for chart
+let histEpochs = [];
+let histA_S = [];
+let histB_S = [];
+
+// Initialize Chart
+const ctxSimChart = document.getElementById('sim-chart').getContext('2d');
+const simChart = new Chart(ctxSimChart, {
+  type: 'line',
+  data: {
+    labels: histEpochs,
+    datasets: [
+      {
+        label: 'Model A (Dice) - Small Lesion Vp',
+        data: histA_S,
+        borderColor: '#1f77b4',
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.1
+      },
+      {
+        label: 'Model B (SPL) - Small Lesion Vp',
+        data: histB_S,
+        borderColor: '#d62728',
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.1
+      },
+      {
+        label: 'Ground Truth (50)',
+        data: Array(MAX_EPOCH).fill(GT_SMALL),
+        borderColor: '#2ca02c',
+        borderWidth: 1,
+        borderDash: [5, 5],
+        pointRadius: 0,
+        tension: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    animation: false,
+    plugins: {
+      legend: { position: 'top', labels: { font: { family: 'sans-serif', size: 11 } } },
+      tooltip: { enabled: false }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Epoch', font: { family: 'sans-serif' } }, min: 0, max: MAX_EPOCH },
+      y: { title: { display: true, text: 'Vp (Voxels)', font: { family: 'sans-serif' } }, min: 0, max: 80 }
+    }
+  }
+});
+
+function drawBrainCanvas(canvasId, pL, pS, isSpl) {
+  const cvs = document.getElementById(canvasId);
+  const ctx = cvs.getContext('2d');
+  const w = cvs.width;
+  const h = cvs.height;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Centers
+  const cxL = w * 0.65, cyL = h * 0.6;
+  const cxS = w * 0.35, cyS = h * 0.4;
+
+  // Base Radii (proportional to sqrt of volume for area representation)
+  const scale = 1.2;
+  const rGtL = Math.sqrt(GT_LARGE) * scale;
+  const rGtS = Math.sqrt(GT_SMALL) * scale;
+  const rpL = Math.sqrt(pL) * scale;
+  const rpS = Math.sqrt(pS) * scale;
+
+  // Draw Ground Truth Outlines (Green)
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#2ca02c';
+  
+  ctx.beginPath(); ctx.arc(cxL, cyL, rGtL, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cxS, cyS, rGtS, 0, Math.PI*2); ctx.stroke();
+
+  // Draw Predictions (Filled)
+  ctx.fillStyle = isSpl ? 'rgba(214, 39, 40, 0.5)' : 'rgba(31, 119, 180, 0.5)';
+  ctx.beginPath(); ctx.arc(cxL, cyL, rpL, 0, Math.PI*2); ctx.fill();
+  
+  ctx.fillStyle = isSpl ? 'rgba(214, 39, 40, 0.8)' : 'rgba(31, 119, 180, 0.8)';
+  ctx.beginPath(); ctx.arc(cxS, cyS, rpS, 0, Math.PI*2); ctx.fill();
+
+  // Draw Text Tracking the Boundary
+  ctx.font = '12px "Computer Modern Typewriter", monospace';
+  ctx.fillStyle = '#111';
+  ctx.textAlign = 'center';
+  
+  // Large Lesion Text
+  ctx.fillText(`Vp=${Math.round(pL)}`, cxL, cyL + rGtL + 20);
+  ctx.fillStyle = '#2ca02c';
+  ctx.fillText(`Vg=${GT_LARGE}`, cxL, cyL - rGtL - 10);
+  
+  // Small Lesion Text (dynamically moves with prediction radius)
+  ctx.fillStyle = '#111';
+  ctx.fillText(`Vp=${Math.round(pS)}`, cxS, cyS + rpS + 15);
+  ctx.fillStyle = '#2ca02c';
+  ctx.fillText(`Vg=${GT_SMALL}`, cxS, cyS - rGtS - 10);
+}
+
+function computeDice(pL, pS) {
+  // Simplified intersection assumption for visualization:
+  // Assuming intersection is min(Vp, Vg)
+  const intL = Math.min(pL, GT_LARGE);
+  const intS = Math.min(pS, GT_SMALL);
+  const num = 2 * (intL + intS);
+  const den = (pL + pS) + (GT_LARGE + GT_SMALL);
+  return num / den;
+}
+
+function updateSimLoop(ts) {
+  if (!simPlaying) return;
+  if (ts - lastSimT > 60) { // ~16 updates per second
+    lastSimT = ts;
+    if (simEpoch < MAX_EPOCH) {
+      simEpoch++;
+      
+      const lr = 0.08;
+      // Network A (Dice only)
+      // Large lesion gets strong gradients, small gets very weak
+      predA_L = Math.min(GT_LARGE, predA_L + GT_LARGE * lr * (1 - predA_L/GT_LARGE));
+      predA_S = Math.min(GT_SMALL, predA_S + GT_SMALL * (lr * 0.05) * (1 - predA_S/GT_SMALL));
+      
+      // Network B (Dice + SPL)
+      predB_L = Math.min(GT_LARGE, predB_L + GT_LARGE * lr * (1 - predB_L/GT_LARGE));
+      // SPL kicks in hard
+      let splGrad = (simEpoch > 20) ? W(GT_SMALL, 600) * 0.5 : 0;
+      predB_S = Math.min(GT_SMALL, predB_S + GT_SMALL * (lr * 0.05 + splGrad) * (1 - predB_S/GT_SMALL));
+
+      // Update DOM
+      document.getElementById('sim-epoch-val').innerText = simEpoch;
+      document.getElementById('dice-a-val').innerText = computeDice(predA_L, predA_S).toFixed(3);
+      document.getElementById('dice-b-val').innerText = computeDice(predB_L, predB_S).toFixed(3);
+
+      // Render Canvas
+      drawBrainCanvas('cvs-model-a', predA_L, predA_S, false);
+      drawBrainCanvas('cvs-model-b', predB_L, predB_S, true);
+
+      // Update Chart
+      histEpochs.push(simEpoch);
+      histA_S.push(predA_S);
+      histB_S.push(predB_S);
+      
+      // Keep chart data aligned with epoch max
+      simChart.data.labels = histEpochs;
+      simChart.data.datasets[0].data = histA_S;
+      simChart.data.datasets[1].data = histB_S;
+      simChart.update();
+
+    } else {
+      toggleSim(); // Stop at max
+    }
+  }
+  simRaf = requestAnimationFrame(updateSimLoop);
+}
+
+function toggleSim() {
+  simPlaying = !simPlaying;
+  const btn = document.getElementById('btn-sim-play');
+  if (simPlaying) {
+    if (simEpoch >= MAX_EPOCH) resetSim();
+    btn.innerText = '⏸ Pause Simulation';
+    simRaf = requestAnimationFrame(updateSimLoop);
+  } else {
+    btn.innerText = '▶ Play Simulation';
+    cancelAnimationFrame(simRaf);
+  }
+}
+
+function resetSim() {
+  simEpoch = 0;
+  predA_L = 200; predA_S = 10;
+  predB_L = 200; predB_S = 10;
+  histEpochs = []; histA_S = []; histB_S = [];
+  
+  simChart.data.labels = histEpochs;
+  simChart.data.datasets[0].data = histA_S;
+  simChart.data.datasets[1].data = histB_S;
+  simChart.update();
+
+  document.getElementById('sim-epoch-val').innerText = '0';
+  document.getElementById('dice-a-val').innerText = computeDice(predA_L, predA_S).toFixed(3);
+  document.getElementById('dice-b-val').innerText = computeDice(predB_L, predB_S).toFixed(3);
+
+  drawBrainCanvas('cvs-model-a', predA_L, predA_S, false);
+  drawBrainCanvas('cvs-model-b', predB_L, predB_S, true);
+  
+  if(simPlaying) toggleSim();
+}
+
+// Initial draw
+resetSim();
+
+
+// ==========================================
+// FIGURE 2: PARAMETER EXPLORER
+// ==========================================
+const ctxParam = document.getElementById('param-chart').getContext('2d');
+const paramChart = new Chart(ctxParam, {
+  type: 'line',
+  data: {
+    datasets: [
+      {
+        label: 'W(Vg)',
+        data: [],
+        borderColor: '#1f77b4',
+        borderWidth: 2,
+        tension: 0.2,
+        pointRadius: 0
+      },
+      {
+        label: 'Current Vg',
+        data: [],
+        backgroundColor: '#d62728',
+        borderColor: '#d62728',
+        pointRadius: 6,
+        type: 'scatter'
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    plugins: { legend: { display: false }, tooltip: { enabled: false } },
+    scales: {
+      x: { type: 'linear', min: 0, max: 3000, title: { display: true, text: 'Ground Truth Volume Vg' } },
+      y: { min: 0, max: 1.05, title: { display: true, text: 'Weight W(Vg)' } }
+    }
+  }
+});
+
+function updateParams() {
+  const vg = +document.getElementById('param-vg').value;
+  const vp = +document.getElementById('param-vp').value;
+  const tau = +document.getElementById('param-tau').value;
+
+  document.getElementById('val-vg').innerText = vg;
+  document.getElementById('val-vp').innerText = vp;
+  document.getElementById('val-tau').innerText = tau;
+
+  const w = W(vg, tau);
+  const e = Erel(vp, vg);
+  const loss = Lsize(vp, vg, tau);
+  const ratio = vg > 0 ? (vp/vg).toFixed(2) : 0;
+
+  document.getElementById('out-ratio').innerText = ratio;
+  document.getElementById('out-w').innerText = w.toFixed(4);
+  document.getElementById('out-e').innerText = e.toFixed(4);
+  document.getElementById('out-l').innerText = loss.toFixed(4);
+
+  document.getElementById('clamp-warn').style.display = (w*e >= CAP) ? 'block' : 'none';
+
+  // Update Chart Curve
+  const curveData = [];
+  for(let i=0; i<=3000; i+=50) { curveData.push({x: i, y: W(i, tau)}); }
+  paramChart.data.datasets[0].data = curveData;
+  paramChart.data.datasets[1].data = [{x: vg, y: w}];
+  paramChart.update();
+}
+updateParams();
+
+
+// ==========================================
+// FIGURE 3: LOSS LANDSCAPE
+// ==========================================
+const cvsLand = document.getElementById('cvs-landscape');
+const ctxLand = cvsLand.getContext('2d');
+let landPlaying = true;
+let landRaf;
+
+// 4 particles starting at ratio 4.5
+let particles = [
+  {vg: 50, color: '#d62728', r: 4.5, dir: 1, trail:[]},
+  {vg: 300, color: '#ff7f0e', r: 4.5, dir: 1, trail:[]},
+  {vg: 800, color: '#1f77b4', r: 4.5, dir: 1, trail:[]},
+  {vg: 2500, color: '#2ca02c', r: 4.5, dir: 1, trail:[]}
+];
+
+function clearParticles() {
+    particles = [];
+}
+
+cvsLand.addEventListener('mousedown', (e) => {
+    const rect = cvsLand.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    
+    const w = cvsLand.width;
+    const h = cvsLand.height;
+    
+    const vg = (x / w) * 3000;
+    const r = ((h - y) / h) * 5.0;
+    
+    // Determine direction towards 1.0
+    const dir = r > 1.0 ? 1 : -1;
+    
+    // Spawn particle with a dark purple color
+    particles.push({vg: vg, color: '#9c27b0', r: r, dir: dir, trail:[]});
+});
+
+function drawLandBackground(w, h) {
+  // Grid
+  ctxLand.strokeStyle = '#f0f0f0';
+  ctxLand.lineWidth = 1;
+  for(let i=1; i<10; i++) {
+    ctxLand.beginPath(); ctxLand.moveTo(0, h*(i/10)); ctxLand.lineTo(w, h*(i/10)); ctxLand.stroke();
+    ctxLand.beginPath(); ctxLand.moveTo(w*(i/10), 0); ctxLand.lineTo(w*(i/10), h); ctxLand.stroke();
+  }
+
+  // Draw Contours L = C
+  const contours = [0.2, 0.5, 1.0, 2.0, 3.5];
+  ctxLand.lineWidth = 1;
+  ctxLand.strokeStyle = 'rgba(214, 39, 40, 0.15)';
+  
+  contours.forEach(C => {
+      // Upper contour (r > 1)
+      ctxLand.beginPath();
+      for(let x=0; x<=w; x+=5) {
+          const vg = (x/w) * 3000;
+          const r_diff = C * Math.exp(vg / 600);
+          const r_upper = 1.0 + r_diff;
+          const y = h - ((r_upper / 5.0) * h);
+          if(x===0) ctxLand.moveTo(x, y);
+          else ctxLand.lineTo(x, y);
+      }
+      ctxLand.stroke();
+      
+      // Lower contour (r < 1)
+      ctxLand.beginPath();
+      for(let x=0; x<=w; x+=5) {
+          const vg = (x/w) * 3000;
+          const r_diff = C * Math.exp(vg / 600);
+          const r_lower = 1.0 - r_diff;
+          const y = h - ((r_lower / 5.0) * h);
+          if(x===0) ctxLand.moveTo(x, y);
+          else ctxLand.lineTo(x, y);
+      }
+      ctxLand.stroke();
+  });
+
+  // Axes labels
+  ctxLand.fillStyle = '#666';
+  ctxLand.font = '12px sans-serif';
+  ctxLand.fillText('Ratio Vp/Vg', 10, 20);
+  ctxLand.fillText('Ground Truth Vg ->', w - 120, h - 10);
+
+  // Optimal Line (Ratio = 1.0)
+  const optY = h - (1.0/5.0)*h;
+  ctxLand.strokeStyle = '#2ca02c';
+  ctxLand.setLineDash([5,5]);
+  ctxLand.beginPath(); ctxLand.moveTo(0, optY); ctxLand.lineTo(w, optY); ctxLand.stroke();
+  ctxLand.setLineDash([]);
+  ctxLand.fillStyle = '#2ca02c';
+  ctxLand.fillText('Optimal Manifold (Ratio 1.0)', 10, optY - 10);
+}
+
+function landLoop() {
+  if(!landPlaying) return;
+  // Fit container
+  cvsLand.width = cvsLand.parentElement.clientWidth;
+  cvsLand.height = cvsLand.parentElement.clientHeight;
+  const w = cvsLand.width; const h = cvsLand.height;
+
+  ctxLand.clearRect(0, 0, w, h);
+  drawLandBackground(w, h);
+
+  particles.forEach(p => {
+    const weight = W(p.vg, 600);
+    const speed = 0.04 * weight; 
+    p.r -= p.dir * speed;
+    
+    // Stop at optimal ratio instead of looping, to show convergence
+    if ((p.dir === 1 && p.r <= 1.0) || (p.dir === -1 && p.r >= 1.0)) {
+        p.r = 1.0;
+    }
+
+    // Map Ratio [0, 5] to Y [h, 0]
+    const y = h - ((p.r / 5.0) * h);
+    const x = (p.vg / 3000) * w;
+
+    if (p.r !== 1.0) {
+        p.trail.push({x,y});
+        if(p.trail.length > 40) p.trail.shift();
+    }
+
+    // Draw trail
+    p.trail.forEach((pt, i) => {
+      ctxLand.fillStyle = p.color;
+      ctxLand.globalAlpha = i / 40;
+      ctxLand.beginPath(); ctxLand.arc(pt.x, pt.y, 2, 0, Math.PI*2); ctxLand.fill();
+    });
+    ctxLand.globalAlpha = 1.0;
+
+    // Draw particle
+    ctxLand.fillStyle = p.color;
+    ctxLand.beginPath(); ctxLand.arc(x, y, 6, 0, Math.PI*2); ctxLand.fill();
+    ctxLand.strokeStyle = '#fff';
+    ctxLand.lineWidth = 1.5;
+    ctxLand.stroke();
+  });
+
+  landRaf = requestAnimationFrame(landLoop);
+}
+
+function toggleLand() {
+  landPlaying = !landPlaying;
+  document.getElementById('btn-land-play').innerText = landPlaying ? '⏸ Pause Descent' : '▶ Play Descent';
+  if (landPlaying) landRaf = requestAnimationFrame(landLoop);
+}
+
+// Init Land
+cvsLand.width = cvsLand.parentElement.clientWidth;
+cvsLand.height = cvsLand.parentElement.clientHeight;
+landRaf = requestAnimationFrame(landLoop);
+
+// ==========================================
+// FIGURE 4: COMPLEMENTARITY CHART
+// ==========================================
+const ctxGrad = document.getElementById('grad-chart').getContext('2d');
+const vgVals = [];
+const diceGrads = [];
+const splGrads = [];
+
+// Compute theoretical gradients across spectrum
+for(let vg=10; vg<=3000; vg+=20) {
+    vgVals.push(vg);
+    
+    // Dice gradient approx: dominated by total volume
+    // Assuming a 2000 voxel large lesion exists: denom = (2000+vg) + 2000
+    const diceG = 2.0 / ((2000 + vg) + 2000);
+    // Scale up for visual comparability
+    diceGrads.push(diceG * 50); 
+
+    // SPL gradient approx: W(vg) / vg
+    const splG = W(vg, 600) / vg;
+    splGrads.push(splG * 50);
+}
+
+new Chart(ctxGrad, {
+  type: 'line',
+  data: {
+    labels: vgVals,
+    datasets: [
+      {
+        label: 'Dice Gradient (Suppressed by 2000-voxel background)',
+        data: diceGrads,
+        borderColor: '#1f77b4',
+        borderWidth: 3,
+        pointRadius: 0,
+        tension: 0.1
+      },
+      {
+        label: 'SPL Gradient (Explicit Micro-Lesion Amplifier)',
+        data: splGrads,
+        borderColor: '#d62728',
+        borderWidth: 3,
+        pointRadius: 0,
+        tension: 0.1
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'top', labels: { font: { family: 'sans-serif' } } }
+    },
+    scales: {
+      x: { title: { display: true, text: 'Target Lesion Size Vg (voxels)' } },
+      y: { 
+          type: 'logarithmic', 
+          title: { display: true, text: 'Theoretical Gradient Magnitude' },
+          min: 0.0001
+      }
+    }
+  }
+});
+
+</script>
+</body>
+</html>
