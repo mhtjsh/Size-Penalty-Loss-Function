@@ -56,11 +56,11 @@
         <section id="introduction" class="reveal">
             <div class="abstract">
                 <strong>Abstract</strong>
-                Traditional overlap metrics like the Dice Similarity Coefficient intrinsically bias optimization toward large lesion volumes, systematically neglecting micro-embolic lesions ($< 5 \text{ mL}$). We introduce the <b>Size Penalty Loss (SPL)</b>, an auxiliary loss function that explicitly conditions volume regularization on ground-truth lesion size. By employing a continuous exponential size-decay function, SPL applies a massive corrective gradient specifically to missed small lesions while leaving large, well-segmented lesions unaffected.
+                Traditional overlap metrics like the Dice Similarity Coefficient intrinsically bias optimization toward large lesion volumes, systematically neglecting micro-embolic lesions ($< 5 [...]
             </div>
 
             <p>
-                The objective of this interactive document is to mathematically dissect and visually demonstrate the behaviour of the Size Penalty Loss function. The core premise is that relative volume errors (e.g., a $10\times$ over-prediction) should not be penalized equally across all scales. A $10\times$ over-prediction on a 50-voxel lesion is clinically critical, whereas a slight boundary error on a 2000-voxel lesion might yield the same relative mismatch but is clinically benign.
+                The objective of this interactive document is to mathematically dissect and visually demonstrate the behaviour of the Size Penalty Loss function. The core premise is that relative [...]
             </p>
 
             <div class="equation-block">
@@ -71,10 +71,10 @@
         <section id="fig1" class="reveal">
             <h2>1. The Dice Blindspot: A Synchronized Simulation</h2>
             <p>
-                The visualization below (Figure 1) compares the training dynamics of two identical networks over 150 epochs. <b>Network A</b> is trained exclusively with the Dice Loss. <b>Network B</b> is trained with Dice + SPL. 
+                The visualization below (Figure 1) compares the training dynamics of two identical networks over 150 epochs. <b>Network A</b> is trained exclusively with the Dice Loss. <b>Network [...]
             </p>
             <p>
-                Observe how the predicted volume boundaries (filled shapes) actively grow toward the ground-truth boundaries (green outlines). The numbers attached to the boundaries dynamically track the predicted voxel counts $V_p$. Dice successfully captures the large lesion (800 voxels) in both networks. However, because the small lesion (50 voxels) contributes negligibly to the aggregate Dice score, Network A's gradient for it collapses, leaving it missed. Network B, guided by SPL, successfully forces the predicted boundary of the small lesion to converge.
+                Observe how the predicted volume boundaries (filled shapes) actively grow toward the ground-truth boundaries (green outlines). The numbers attached to the boundaries dynamically tr[...]
             </p>
 
             <div class="figure">
@@ -109,7 +109,7 @@
                 </div>
 
                 <div class="figure-caption">
-                    <strong>Figure 1: Synchronized training simulation.</strong> The green static outlines represent the ground truth volumes ($V_g$). The filled areas and accompanying floating text represent the model's current predicted volumes ($V_p$) at the given epoch. Notice how the predicted boundary for the small lesion in Model A stagnates, while Model B's SPL gradient actively expands the boundary to match the ground truth.
+                    <strong>Figure 1: Synchronized training simulation.</strong> The green static outlines represent the ground truth volumes ($V_g$). The filled areas and accompanying floating t[...]
                 </div>
             </div>
         </section>
@@ -117,7 +117,7 @@
         <section id="fig2" class="reveal">
             <h2>2. Interactive Parameter Space Analysis</h2>
             <p>
-                To understand why SPL successfully corrects the small lesion, we must examine its formulation. The loss is composed of a continuous size weight $W(V_g) = \exp\left(-\frac{V_g}{\tau_s}\right)$ and a relative volume error $E_{rel} = \frac{|V_p - V_g|}{V_g + \varepsilon}$. Use the sliders below to observe how the gradient magnitude scales dramatically for small lesions compared to large lesions, even when the relative error ratio is identical.
+                To understand why SPL successfully corrects the small lesion, we must examine its formulation. The loss is composed of a continuous size weight $W(V_g) = \exp\left(-\frac{V_g}{\ta[...]
             </p>
 
             <div class="figure">
@@ -157,7 +157,7 @@
                 </div>
                 
                 <div class="figure-caption">
-                    <strong>Figure 2: Component decomposition.</strong> The chart visualizes the exponential weight $W(V_g)$ (blue line). The red dot indicates the current $V_g$ position. As $V_g$ increases towards the right, the penalty weight decays rapidly, completely separating the scale of optimization pressure applied to micro-lesions versus macro-lesions.
+                    <strong>Figure 2: Component decomposition.</strong> The chart visualizes the exponential weight $W(V_g)$ (blue line). The red dot indicates the current $V_g$ position. As $V_g[...]
                 </div>
             </div>
         </section>
@@ -165,7 +165,7 @@
         <section id="fig3" class="reveal">
             <h2>3. Optimization Surface and Convergence</h2>
             <p>
-                We can visualize this size-conditioned optimization as gradient descent on a 2D loss landscape. The convergence speed is directly proportional to $W(V_g)$. <b>Click anywhere on the plot below</b> to spawn a new particle and observe its descent trajectory in real-time. Notice how particles dropped on the left ($V_g < 500$) plummet to the optimal manifold instantly, whereas particles on the right ($V_g > 2000$) experience severe gradient decay. The faint red curves represent the contour lines of the loss surface, visually demonstrating the steep "valley" for small lesions that widens into a flat plain for large lesions.
+                We can visualize this size-conditioned optimization as gradient descent on a 2D loss landscape. The convergence speed is directly proportional to $W(V_g)$. <b>Click anywhere on th[...]
             </p>
 
             <div class="figure">
@@ -180,7 +180,7 @@
                     <canvas id="cvs-landscape"></canvas>
                 </div>
                 <div class="figure-caption">
-                    <strong>Figure 3: Interactive Loss Landscape $\mathcal{L}_{\text{size}}(V_g, V_p/V_g)$.</strong> Particles simulate gradient descent from mispredicted ratios toward the optimal manifold (Ratio = 1.0). The vertical position represents the error ratio, while the horizontal position represents ground-truth size. By clicking to spawn particles, you can empirically verify that the gradient magnitude (descent speed) is strictly governed by the exponential size weight $W(V_g)$.
+                    <strong>Figure 3: Interactive Loss Landscape $\mathcal{L}_{\text{size}}(V_g, V_p/V_g)$.</strong> Particles simulate gradient descent from mispredicted ratios toward the optima[...]
                 </div>
             </div>
         </section>
@@ -188,7 +188,7 @@
         <section id="fig4" class="reveal">
             <h2>4. The "Aha!" Moment: Complementary Optimization Spectra</h2>
             <p>
-                The true elegance of SPL lies in its complementary relationship with traditional overlap metrics. If we compute the theoretical per-voxel gradient magnitude for a missed lesion, we observe a stark divergence. Dice gradients are intrinsically holistic—if a patient has one massive lesion ($V_{\text{bg}} = 2000$), the Dice gradient for a newly emerging micro-lesion is heavily suppressed by the global intersection sum. SPL, however, is isolated. It injects a massive, localized optimization pressure precisely where the Dice gradient collapses.
+                The true elegance of SPL lies in its complementary relationship with traditional overlap metrics. If we compute the theoretical per-voxel gradient magnitude for a missed lesion, w[...]
             </p>
 
             <div class="figure">
@@ -196,7 +196,7 @@
                     <canvas id="grad-chart"></canvas>
                 </div>
                 <div class="figure-caption">
-                    <strong>Figure 4: Gradient Magnitude Complementarity.</strong> The y-axis (log scale) shows the per-voxel gradient magnitude for a missed lesion of size $V_g$. The Dice gradient (blue) remains relatively flat and suppressed due to the presence of a 2000-voxel background lesion. The SPL gradient (red) acts as an explicit "micro-lesion amplifier," crossing over to dominate the optimization dynamics exactly in the $< 5 \text{ mL}$ regime.
+                    <strong>Figure 4: Gradient Magnitude Complementarity.</strong> The y-axis (log scale) shows the per-voxel gradient magnitude for a missed lesion of size $V_g$. The Dice gradie[...]
                 </div>
             </div>
         </section>
@@ -216,7 +216,8 @@
             </div>
         </section>
         
-        <footer style="margin-top: 50px; text-align: center; font-size: 0.9rem; color: var(--text-muted); padding-bottom: 40px; font-family: var(--font-sans);" class="reveal">
+        <footer style="margin-top: 50px; text-align: center; font-size: 0.9rem; color: var(--text-muted); padding-bottom: 40px; font-family: var(--font-mono); font-style: italic;" class="reveal">
+           <span class="tag">#highfun</span> <span class="tag">#MoJo</span><br>
            -- MoJo
         </footer>
 
