@@ -24,26 +24,51 @@
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
     <!-- Styles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
 
+  <!-- ===== Top Navbar ===== -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="../index.html" class="nav-brand">Mohit Joshi</a>
+      <div style="display:flex;align-items:center;gap:0;">
+        <ul class="nav-menu" id="navMenu">
+          <li><a href="../index.html#about">About</a></li>
+          <li><a href="../index.html#research">Research</a></li>
+          <li><a href="../index.html#exploratory">Exploratory</a></li>
+          <li><a href="../index.html#ideas">Ideas</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
 <div class="layout-container">
     
     <!-- Left Sidebar: Sticky ToC -->
-    <aside class="toc-sidebar">
-        <nav class="toc-nav reveal active">
-            <h4>Contents</h4>
-            <ul>
-                <li><a href="#introduction"><span class="nav-text">Introduction</span></a></li>
-                <li><a href="#fig1"><span class="nav-text">1. The Dice Blindspot</span></a></li>
-                <li><a href="#fig2"><span class="nav-text">2. Parameter Space</span></a></li>
-                <li><a href="#fig3"><span class="nav-text">3. Loss Landscape</span></a></li>
-                <li><a href="#fig4"><span class="nav-text">4. Complementarity</span></a></li>
-                <li><a href="#citation"><span class="nav-text">Citation</span></a></li>
+    <nav class="toc-sidebar" id="tocSidebar">
+        <div class="toc-rail"></div>
+        <div class="toc-dots">
+            <div class="toc-dot active"></div>
+            <div class="toc-dot"></div>
+            <div class="toc-dot"></div>
+            <div class="toc-dot"></div>
+            <div class="toc-dot"></div>
+            <div class="toc-dot"></div>
+        </div>
+        <div class="toc-panel">
+            <div class="toc-title">Contents</div>
+            <ul class="toc-list">
+                <li><a href="#introduction">Introduction</a></li>
+                <li><a href="#fig1">1. The Dice Blindspot</a></li>
+                <li><a href="#fig2">2. Parameter Space</a></li>
+                <li><a href="#fig3">3. Loss Landscape</a></li>
+                <li><a href="#fig4">4. Complementarity</a></li>
+                <li><a href="#citation">Citation</a></li>
             </ul>
-        </nav>
-    </aside>
+        </div>
+    </nav>
 
     <!-- Main Content Area -->
     <main class="article-content">
@@ -51,6 +76,10 @@
             <h1>"What Dice Misses": Size-Stratified Volume Regularization for Ischemic Stroke Lesion Segmentation</h1>
             <div class="authors">Mohit Joshi</div>
             <div class="affiliations">Koita Centre for Digital Health, Indian Institute of Technology Bombay</div>
+            <div style="text-align: center; margin-top: 25px; margin-bottom: 25px; display: flex; justify-content: center; gap: 15px;">
+                <a href="../assets/docs/Thesis.pdf" class="btn btn-primary" target="_blank" style="text-decoration: none;"><i class="fa-solid fa-file-pdf"></i> Thesis PDF</a>
+                <a href="../assets/docs/presentation.pdf" class="btn" target="_blank" style="text-decoration: none;"><i class="fa-solid fa-desktop"></i> Slides</a>
+            </div>
         </header>
 
         <section id="introduction" class="reveal">

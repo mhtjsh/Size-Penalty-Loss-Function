@@ -49,16 +49,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 2. Active ToC Highlighting
     const sections = document.querySelectorAll('section');
-    const navLinks = document.querySelectorAll('.toc-nav a');
+    const navLinks = document.querySelectorAll('.toc-list a');
+    const tocDots = document.querySelectorAll('.toc-dot');
     
     const tocObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
                 const id = entry.target.getAttribute('id');
-                navLinks.forEach(link => {
+                navLinks.forEach((link, index) => {
                     link.classList.remove('active');
+                    if (tocDots[index]) tocDots[index].classList.remove('active');
                     if (link.getAttribute('href') === `#${id}`) {
                         link.classList.add('active');
+                        if (tocDots[index]) tocDots[index].classList.add('active');
                     }
                 });
             }
