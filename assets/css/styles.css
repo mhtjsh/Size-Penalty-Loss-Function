@@ -56,66 +56,19 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* ---------- Top Navbar ---------- */
-.navbar {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 1030;
-  height: 56px;
-  background: var(--bg-main);
-  border-bottom: 1px solid var(--border-color);
-  opacity: 0.97;
-  display: flex;
-  align-items: center;
-  transition: background-color .6s, border-color .6s;
-}
-.nav-container {
-  max-width: 900px;
-  width: 100%;
-  margin: 0 auto;
-  padding: 0 15px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.nav-brand {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  color: var(--text-main);
-  font-size: 16px;
-  text-decoration: none;
-}
-.nav-brand:hover { color: var(--text-main); text-decoration: none }
-.nav-menu {
-  display: flex;
-  list-style: none;
-  gap: 2px;
-  align-items: center;
-}
-.nav-menu a {
-  font-family: var(--font-sans);
-  color: var(--text-main);
-  font-size: 13.5px;
-  font-weight: 400;
-  padding: 6px 12px;
-  text-decoration: none;
-  transition: color .2s;
-}
-.nav-menu a:hover { color: var(--color-accent); text-decoration: none }
-
 /* Layout */
 .layout-container {
   display: block;
   max-width: 900px;
   margin: 0 auto;
-  padding: 80px 20px 60px 40px; /* 80px top for navbar, 40px left to clear rail */
+  padding: 60px 20px 60px 40px; /* 40px left to clear rail */
 }
 
 /* ---------- LessWrong-style TOC Sidebar ---------- */
 .toc-sidebar {
   position: fixed;
   left: 0;
-  top: 56px;
+  top: 0;
   bottom: 0;
   height: auto;
   z-index: 100;
@@ -442,9 +395,8 @@ canvas {
 /* Responsive Design */
 @media (max-width: 768px) {
   .toc-sidebar { display: none; }
-  .nav-menu { display: none; }
   .layout-container {
-    padding: 80px 16px 20px 16px;
+    padding: 20px 16px 20px 16px;
   }
   .grid-2 {
     grid-template-columns: 1fr;
