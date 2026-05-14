@@ -441,32 +441,13 @@ canvas {
 
 /* Responsive Design */
 @media (max-width: 768px) {
+  .toc-sidebar { display: none; }
+  .nav-menu { display: none; }
   .layout-container {
-    padding: 20px 16px 20px 60px; /* Still leave room for tiny sidebar */
-  }
-  .toc-sidebar {
-    width: 40px;
-  }
-  .toc-sidebar:hover {
-    width: 220px;
+    padding: 80px 16px 20px 16px;
   }
   .grid-2 {
     grid-template-columns: 1fr;
-  }
-  h1 { font-size: 2rem; }
-  h2 { font-size: 1.5rem; }
-  body { font-size: 16px; }
-  .slider-row { flex-wrap: wrap; }
-  .slider-row label { width: 100%; margin-bottom: -5px;}
-  .slider-val { text-align: left; }
-}
-
-@media (max-width: 768px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
-  .layout-container {
-    padding: 20px 16px;
   }
   h1 { font-size: 2rem; }
   h2 { font-size: 1.5rem; }
