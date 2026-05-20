@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+
+# ML outputs (keep locally, do not commit large runs)
+log_change1/
+log_ablation/
+log_isles2022_ablation/
+log_cont_lossfxn/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# TensorBoard / inference logs
+**/tensorboard/
+**/inference_stdout.log
+**/inference_stderr.log

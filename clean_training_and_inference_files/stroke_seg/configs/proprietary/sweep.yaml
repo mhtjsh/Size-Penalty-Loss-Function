@@ -1,0 +1,97 @@
+# Proprietary size-penalty threshold sweep (v4)
+# Paths use ${PROJECT_ROOT} — override with STROKE_PROJECT_ROOT env var.
+
+data:
+  dataset: proprietary
+  dataset_csv: "${PROJECT_ROOT}/csvs/dataset_adc_dwi.csv"
+  image_depth: 32
+  image_height: 256
+  image_width: 256
+  image_channels: 3
+  patch_size: [32, 128, 128]
+  patch_size_small: [32, 64, 64]
+  multi_res_small_prob: 0.2
+  pos_ratio: 0.7
+  n_patches: 10
+  val_pos_ratio: 0.0
+  val_n_patches: 10
+  norm_lo_pct: 1
+  norm_hi_pct: 99
+  train_ratio: 0.80
+  val_ratio: 0.10
+  test_ratio: 0.10
+  seed: 42
+  use_weighted_sampler: true
+  lesion_weight_tiny: 5.0
+  lesion_weight_small: 3.0
+  lesion_weight_large: 2.0
+
+model:
+  name: AttentionUNet3D
+  base_filters: 32
+  dropout: 0.20
+
+train:
+  loss_mode: sweep
+  batch_size: 18
+  num_workers: 16
+  max_epochs: 400
+  precision: "16-mixed"
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  gradient_clip: 1.0
+  onecycle_pct_start: 0.2
+  onecycle_div_factor: 25
+  onecycle_final_div_factor: 1000
+  early_stopping: true
+  early_stopping_patience: 50
+  early_stopping_min_delta: 0.0003
+  ema_decay: 0.9
+  missed_penalty_weight: 0.3
+  missed_overlap_threshold: 0.1
+  min_gt_cc_size: 10
+  dice_weight: 1.0
+  blob_weight: 0.5
+  size_weight: 0.2
+  dice_smooth: 1.0e-5
+  blob_smooth: 1.0e-5
+  augment: true
+  aug_flip_prob: 0.5
+  aug_intensity_prob: 0.4
+  aug_noise_prob: 0.4
+  aug_gamma_prob: 0.3
+  aug_cutout_prob: 0.2
+  aug_elastic_prob: 0.15
+  save_every_n_epochs: 25
+  use_tta: true
+  min_cc_size: 5
+  inference_overlap: 0.75
+  inference_thresholds: [0.3, 0.4, 0.5, 0.6, 0.7]
+  train_gpu_id: "0"
+  infer_gpu_id: "0"
+  infer_gpu_fallback: "0"
+
+# Training order and per-model size thresholds (Ts in voxels)
+sweep:
+  order: [3, 4, 5, 1, 2]
+  models:
+    - model_id: 1
+      size_threshold: 200
+      model_name: AttentionUNet3D_ts200
+      output_dir: "${PROJECT_ROOT}/log_change1/sweep_v4/model1_ts200"
+    - model_id: 2
+      size_threshold: 300
+      model_name: AttentionUNet3D_ts300
+      output_dir: "${PROJECT_ROOT}/log_change1/sweep_v4/model2_ts300"
+    - model_id: 3
+      size_threshold: 400
+      model_name: AttentionUNet3D_ts400
+      output_dir: "${PROJECT_ROOT}/log_change1/sweep_v4/model3_ts400"
+    - model_id: 4
+      size_threshold: 500
+      model_name: AttentionUNet3D_ts500
+      output_dir: "${PROJECT_ROOT}/log_change1/sweep_v4/model4_ts500"
+    - model_id: 5
+      size_threshold: 600
+      model_name: AttentionUNet3D_ts600
+      output_dir: "${PROJECT_ROOT}/log_change1/sweep_v4/model5_ts600"

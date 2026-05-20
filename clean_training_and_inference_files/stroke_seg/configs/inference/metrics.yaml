@@ -1,0 +1,17 @@
+# Defaults for scripts/infer_metrics.py (override via CLI)
+
+overlap: 0.75
+use_tta: true
+min_cc_size: 5
+norm_lo_pct: 1
+norm_hi_pct: 99
+thresholds: [0.3, 0.4, 0.5, 0.6, 0.7]
+size_tau: 600.0
+
+proprietary:
+  patch_size: [32, 128, 128]
+
+isles:
+  target_shape_dhw: [72, 112, 112]
+  patch_size: [32, 112, 112]
+  crop_extra_slices_from: end

@@ -1,0 +1,11 @@
+torch>=2.0
+pytorch-lightning>=2.0
+pyyaml>=6.0
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-image>=0.21
+nibabel>=5.0
+tensorboard>=2.12
+tqdm>=4.65
+matplotlib>=3.7
