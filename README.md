@@ -1,6 +1,4 @@
-# 3D Acute Stroke Lesion Segmentation
-
-## Size Penalty Loss Function
+# Size Penalty Loss Function 
 Repository for my thesis work done at KCDH Department IIT Bombay about novel loss function called as Size Penalty Loss Function .
 
 Research codebase for **binary 3D stroke lesion segmentation** from **ADC**, **DWI**, and a derived **causal mismatch** channel. Training uses **PyTorch Lightning**; configuration is **YAML-first** for reproducibility.
