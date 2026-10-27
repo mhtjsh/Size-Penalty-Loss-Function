@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -23,16 +23,23 @@
     </script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
+    <script>
+      document.documentElement.dataset.theme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light';
+    </script>
+    <link rel="preload" href="assets/fonts/inter-latin-normal-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/inter.css?v=1">
+
     <!-- Styles -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/styles.css?v=3">
+    <link rel="stylesheet" href="assets/css/styles.css?v=5">
 </head>
 <body>
 
 <div class="layout-container">
     
     <!-- Left Sidebar: Sticky ToC -->
-    <nav class="toc-sidebar" id="tocSidebar">
+    <nav class="toc-sidebar" id="tocSidebar" aria-label="Project sections">
+        <button class="toc-trigger" id="tocTrigger" type="button" aria-expanded="false" aria-controls="tocPanel" aria-label="Open project index"><i class="fa-solid fa-list-ul" aria-hidden="true"></i><span>Index</span></button>
         <div class="toc-rail"></div>
         <div class="toc-dots">
             <div class="toc-dot active"></div>
@@ -42,8 +49,14 @@
             <div class="toc-dot"></div>
             <div class="toc-dot"></div>
         </div>
-        <div class="toc-panel">
-            <div class="toc-title">Contents</div>
+        <div class="toc-panel" id="tocPanel">
+            <div class="toc-panel-head">
+                <div class="toc-title">Contents</div>
+                <div class="toc-actions">
+                    <button id="projectThemeToggle" type="button" aria-label="Switch to dark theme"><i class="fa-solid fa-moon" aria-hidden="true"></i></button>
+                    <button class="toc-close" id="tocClose" type="button" aria-label="Close project index"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                </div>
+            </div>
             <ul class="toc-list">
                 <li><a href="#introduction">Introduction</a></li>
                 <li><a href="#fig1">1. The Dice Blindspot</a></li>
@@ -234,10 +247,10 @@
 </div>
 
 <!-- Core Logic Scripts -->
-<script src="assets/js/main.js"></script>
-<script src="assets/js/simulation.js"></script>
+<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/simulation.js?v=4"></script>
 <script src="assets/js/parameters.js"></script>
-<script src="assets/js/landscape.js"></script>
+<script src="assets/js/landscape.js?v=4"></script>
 <script src="assets/js/complementarity.js"></script>
 
 </body>

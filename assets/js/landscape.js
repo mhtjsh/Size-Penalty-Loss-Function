@@ -59,7 +59,7 @@ window.clearParticles = function() {
 }
 
 function drawLandBackground(w, h, ctxLand) {
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = document.documentElement.dataset.theme === 'dark';
     const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.1)';
     const textColor = isDark ? '#aaaaaa' : '#666666';
 

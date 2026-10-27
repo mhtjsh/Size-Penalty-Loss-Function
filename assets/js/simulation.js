@@ -118,10 +118,10 @@ function drawBrainCanvas(canvasId, pL, pS, isSpl) {
     ctx.beginPath(); ctx.arc(cxS, cyS, rpS, 0, Math.PI * 2); ctx.fill();
 
     // Text
-    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    const isDark = document.documentElement.dataset.theme === 'dark';
     const textColor = isDark ? '#e0e0e0' : '#1a1a1a';
     
-    ctx.font = `12px "JetBrains Mono", monospace`;
+    ctx.font = `12px "SFMono-Regular", Consolas, monospace`;
     ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
 
