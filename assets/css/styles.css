@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=JetBrains+Mono:wght@400;700&display=swap');
 /* 
  * spl_github_pages/assets/css/styles.css
  * Research project — shared typography and neutral reading design
@@ -7,36 +8,36 @@
 :root {
   /* Light Mode Palette */
   --bg-main: #ffffff;
-  --bg-secondary: #f5f5f5;
-  --text-main: #202020;
-  --text-muted: #595959;
-  --border-color: #e7e7e7;
+  --bg-secondary: #f3f6fb;
+  --text-main: #131a26;
+  --text-muted: #55607a;
+  --border-color: #d9e0ec;
   
   --color-gt: #2ca02c;
   --color-pred-a: #1f77b4;
   --color-pred-b: #d62728;
-  --color-accent: #a3464d;
-  --link-hover: #7f3037;
+  --color-accent: #1f4e9e;
+  --link-hover: #173c7a;
 
-  --font-heading: "Inter", sans-serif;
+  --font-heading: 'Figtree', 'Inter', system-ui, sans-serif;
   --font-serif: var(--font-heading);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --font-sans: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
   
-  --chart-grid: rgba(0, 0, 0, 0.1);
-  --chart-text: #666666;
+  --chart-grid: rgba(19, 26, 38, 0.1);
+  --chart-text: #55607a;
 }
 
 html[data-theme="dark"] {
-  --bg-main: #181818;
-  --bg-secondary: #262626;
-  --text-main: #eaeaea;
-  --text-muted: #b5b5b5;
-  --border-color: #333333;
-  --color-accent: #efaa9f;
-  --link-hover: #ffc0b6;
-  --chart-grid: rgba(255, 255, 255, 0.15);
-  --chart-text: #cccccc;
+  --bg-main: #0f131b;
+  --bg-secondary: #171d29;
+  --text-main: #e8ecf4;
+  --text-muted: #a4aec4;
+  --border-color: #2a3346;
+  --color-accent: #8fb3f2;
+  --link-hover: #bcd2f7;
+  --chart-grid: rgba(232, 236, 244, 0.14);
+  --chart-text: #a4aec4;
 }
 
 * {
@@ -304,9 +305,9 @@ canvas {
 }
 
 /* Typography and links match the research site; the existing column and figures stay in place. */
-:root { --text-subtle: #737373 }
+:root { --text-subtle: #5f6b85 }
 html { color-scheme: light; scroll-behavior: smooth }
-html[data-theme="dark"] { color-scheme: dark; --text-subtle: #999999 }
+html[data-theme="dark"] { color-scheme: dark; --text-subtle: #8e98b0 }
 body { -webkit-font-smoothing: antialiased; line-height: 1.75 }
 h1, h2, h3, h4 { font-family: var(--font-heading); font-optical-sizing: auto; font-style: normal; font-weight: 400; letter-spacing: normal }
 h1 { font-weight: 400; line-height: 1.25 }

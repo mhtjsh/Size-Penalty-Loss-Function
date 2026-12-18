@@ -63,9 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('resize', updateActiveSection);
     updateActiveSection();
 
-    function setTheme(theme) {
+    function setTheme(theme, remember) {
         root.dataset.theme = theme === 'dark' ? 'dark' : 'light';
-        localStorage.setItem('theme', root.dataset.theme);
+        if (remember) {
+            try { localStorage.setItem('site-theme', root.dataset.theme); localStorage.setItem('theme', root.dataset.theme); } catch (e) { /* the choice lasts for this visit */ }
+        }
         const dark = root.dataset.theme === 'dark';
         themeButton.innerHTML = `<i class="fa-solid fa-${dark ? 'sun' : 'moon'}" aria-hidden="true"></i>`;
         themeButton.setAttribute('aria-label', `Switch to ${dark ? 'light' : 'dark'} theme`);
@@ -109,9 +111,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
     }
-    themeButton.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+    themeButton.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark', true));
     window.addEventListener('storage', event => {
-        if (event.key === 'theme') setTheme(event.newValue);
+        if (event.key === 'site-theme' && event.newValue) setTheme(event.newValue);
     });
-    setTheme(localStorage.getItem('theme'));
+    let chosen = null;
+    try { chosen = localStorage.getItem('site-theme'); } catch (e) { /* storage blocked */ }
+    // the reader's own choice wins; otherwise follow the device
+    setTheme(chosen || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 });
